@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Playbook — IJSWG × Copilot</title>
+  <meta name="description" content="Pick a track. Build something real with Microsoft Copilot. Walk out with a deliverable.">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0C0C0E;
+      --surface: #16161A;
+      --surface-2: #1E1E24;
+      --surface-3: #26262E;
+      --border: rgba(255,255,255,0.06);
+      --border-2: rgba(255,255,255,0.1);
+      --text: #EDEDEF;
+      --text-2: #A0A0AB;
+      --text-3: #6B6B76;
+      --accent: #E8C872;
+      --accent-dim: rgba(232,200,114,0.12);
+      --accent-2: #72B8E8;
+      --accent-2-dim: rgba(114,184,232,0.12);
+      --green: #72E8A0;
+      --green-dim: rgba(114,232,160,0.12);
+      --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'Inter', -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+
+    /* ── Noise texture ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── Scroll ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 3px; }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .fade-up {
+      opacity: 0;
+      animation: fadeUp 0.8s var(--ease) forwards;
+    }
+    .d1 { animation-delay: 0.1s; }
+    .d2 { animation-delay: 0.2s; }
+    .d3 { animation-delay: 0.3s; }
+    .d4 { animation-delay: 0.4s; }
+    .d5 { animation-delay: 0.5s; }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+      position: relative;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, var(--accent-dim) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border-2);
+      border-radius: 100px;
+      font-size: 13px;
+      color: var(--text-2);
+      letter-spacing: 0.02em;
+    }
+    .hero-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(48px, 8vw, 88px);
+      font-weight: 400;
+      line-height: 1.05;
+      margin: 32px 0 20px;
+      letter-spacing: -0.02em;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .hero p {
+      font-size: 18px;
+      color: var(--text-2);
+      max-width: 520px;
+      line-height: 1.7;
+    }
+    .hero-cta {
+      margin-top: 48px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s var(--ease);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+    }
+    .btn-primary:hover {
+      background: #F0D48A;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(232,200,114,0.2);
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-2);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-3);
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    /* ── Section ── */
+    .section {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 120px 24px;
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 16px;
+    }
+    .section h2 {
+      font-family: var(--serif);
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .section > p {
+      color: var(--text-2);
+      font-size: 17px;
+      max-width: 600px;
+      margin-bottom: 48px;
+    }
+
+    /* ── Setup ── */
+    .setup-steps {
+      display: grid;
+      gap: 16px;
+    }
+    .setup-step {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .setup-num {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .setup-step h3 { font-size: 16px; margin-bottom: 4px; }
+    .setup-step p { font-size: 14px; color: var(--text-2); }
+
+    /* ── Track Cards ── */
+    .track-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .track-card {
+      position: relative;
+      padding: 40px 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.3s var(--ease);
+      overflow: hidden;
+    }
+    .track-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .track-card:hover {
+      border-color: rgba(255,255,255,0.12);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+    .track-card:hover::before { opacity: 1; }
+    .track-card[data-track="build"]::before { background: var(--accent); }
+    .track-card[data-track="design"]::before { background: var(--accent-2); }
+    .track-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 24px;
+    }
+    .track-card[data-track="build"] .track-icon {
+      background: var(--accent-dim);
+    }
+    .track-card[data-track="design"] .track-icon {
+      background: var(--accent-2-dim);
+    }
+    .track-card h3 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+    .track-card .subtitle {
+      font-size: 14px;
+      color: var(--text-2);
+      margin-bottom: 20px;
+    }
+    .track-card .bring {
+      font-size: 13px;
+      color: var(--text-3);
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+    }
+    .track-card .bring strong {
+      color: var(--text-2);
+    }
+
+    /* ── Track Content ── */
+    .track-content {
+      display: none;
+    }
+    .track-content.active {
+      display: block;
+    }
+    .track-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-2);
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+    .back-btn:hover { background: var(--surface-2); color: var(--text); }
+    .track-header h2 {
+      font-family: var(--serif);
+      font-size: 36px;
+      margin-bottom: 0;
+    }
+
+    /* ── Progress ── */
+    .progress-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 48px;
+    }
+    .progress-dot {
+      flex: 1;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--surface-3);
+      transition: background 0.4s var(--ease);
+    }
+    .progress-dot.done { background: var(--accent); }
+    .progress-dot.current { background: var(--accent); opacity: 0.5; }
+    .track-content[data-track="design"] .progress-dot.done { background: var(--accent-2); }
+    .track-content[data-track="design"] .progress-dot.current { background: var(--accent-2); }
+
+    /* ── Steps ── */
+    .step {
+      display: none;
+      animation: fadeUp 0.5s var(--ease);
+    }
+    .step.active { display: block; }
+    .step-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 12px;
+    }
+    .step h3 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+    .step > p {
+      color: var(--text-2);
+      font-size: 15px;
+      margin-bottom: 32px;
+      max-width: 640px;
+    }
+
+    /* ── Prompt Block ── */
+    .prompt-block {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .prompt-label {
+      padding: 12px 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      background: var(--surface-3);
+      border: 1px solid var(--border-2);
+      border-radius: 6px;
+      color: var(--text-2);
+      font-size: 12px;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+    .copy-btn.copied {
+      background: var(--green-dim);
+      color: var(--green);
+      border-color: rgba(114,232,160,0.2);
+    }
+    .prompt-text {
+      padding: 20px;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ── Tip ── */
+    .tip {
+      display: flex;
+      gap: 14px;
+      padding: 16px 20px;
+      background: var(--accent-dim);
+      border-radius: var(--radius-sm);
+      margin-bottom: 32px;
+      font-size: 14px;
+      color: var(--text-2);
+      align-items: flex-start;
+    }
+    .tip-icon {
+      flex-shrink: 0;
+      color: var(--accent);
+      font-size: 16px;
+      margin-top: 1px;
+    }
+
+    /* ── Step Navigation ── */
+    .step-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+    .step-nav .btn { min-width: 140px; justify-content: center; }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--text-3);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 700px) {
+      .track-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 40px; }
+      .section { padding: 80px 20px; }
+      .step h3 { font-size: 24px; }
+      .prompt-text { font-size: 13px; padding: 16px; }
+      .track-header h2 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-badge fade-up d1"><span class="dot"></span> March 31, 2026 · IJSWG</div>
+  <h1 class="fade-up d2">Prompt <em>Playbook</em></h1>
+  <p class="fade-up d3">Pick a track. Build something real with Microsoft Copilot.<br>Walk out with a deliverable you can use today.</p>
+  <div class="hero-cta fade-up d4">
+    <a href="#tracks" class="btn btn-primary">Choose Your Track</a>
+    <a href="#setup" class="btn btn-secondary">Setup Guide</a>
+  </div>
+</section>
+
+<!-- ═══ SETUP ═══ -->
+<section class="section" id="setup">
+  <div class="section-label">Before you start</div>
+  <h2>Get Copilot Ready</h2>
+  <p>Takes about 2 minutes. Do this before the workshop starts.</p>
+  <div class="setup-steps">
+    <div class="setup-step">
+      <div class="setup-num">1</div>
+      <div>
+        <h3>Open Copilot</h3>
+        <p>Go to <strong>copilot.microsoft.com</strong> in your browser.</p>
+      </div>
+    </div>
+    <div class="setup-step">
+      <div class="setup-num">2</div>
+      <div>
+        <h3>Sign in with UT</h3>
+        <p>Use your <strong>@utexas.edu</strong> email. This gives you the protected (enterprise) version.</p>
+      </div>
+    </div>
+    <div class="setup-step">
+      <div class="setup-num">3</div>
+      <div>
+        <h3>Look for the shield</h3>
+        <p>A green <strong>Protected</strong> badge should appear in the top right. That means your data stays private.</p>
+      </div>
+    </div>
+    <div class="setup-step">
+      <div class="setup-num">4</div>
+      <div>
+        <h3>You're in</h3>
+        <p>Pick a track below and start building.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TRACKS ═══ -->
+<section class="section" id="tracks">
+  <div class="section-label">Choose your track</div>
+  <h2>What are you working on?</h2>
+  <p>Pick the one that matches where you are right now. You'll complete 4 steps and leave with something real.</p>
+
+  <div class="track-grid" id="trackGrid">
+    <div class="track-card" data-track="build" onclick="openTrack('build')">
+      <div class="track-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+      </div>
+      <h3>Build</h3>
+      <div class="subtitle">Resume, cover letter, or LinkedIn — make it sharper.</div>
+      <div class="bring"><strong>Bring:</strong> A resume or job posting you're interested in.</div>
+    </div>
+
+    <div class="track-card" data-track="design" onclick="openTrack('design')">
+      <div class="track-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent-2)"><path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"/></svg>
+      </div>
+      <h3>Design</h3>
+      <div class="subtitle">Plan your week, clarify your direction, think strategically.</div>
+      <div class="bring"><strong>Bring:</strong> Whatever's been on your mind this week.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TRACK: BUILD ═══ -->
+<section class="section track-content" id="track-build" data-track="build">
+  <div class="track-header">
+    <button class="back-btn" onclick="closeTrack()">&larr;</button>
+    <h2>Build</h2>
+  </div>
+  <div class="progress-bar" id="progress-build">
+    <div class="progress-dot current"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="step active" data-step="1">
+    <div class="step-label">Step 1 of 4</div>
+    <h3>Diagnose</h3>
+    <p>Upload your resume and a job posting. Let Copilot find the gaps before you start fixing anything.</p>
+    <div class="prompt-block">
+      <div class="prompt-label">
+        <span>Prompt</span>
+        <button class="copy-btn" onclick="copyPrompt(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy
+        </button>
+      </div>
+      <div class="prompt-text">Here is my resume. I'm applying for [job title] at [company].
+
+Here's the job description:
+[paste job description]
+
+Read both carefully. Then:
+1. List the 3 weakest bullets on my resume for this role.
+2. For each, explain what's missing.
+3. Rank them by impact — which one would a recruiter notice first?</div>
+    </div>
+    <div class="tip">
+      <span class="tip-icon">&#9650;</span>
+      <span>Don't skip the job description. Copilot can only diagnose relative to what the role actually asks for.</span>
+    </div>
+    <div class="step-nav">
+      <div></div>
+      <button class="btn btn-primary" onclick="nextStep('build', 2)">Next: Rewrite &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step" data-step="2">
+    <div class="step-label">Step 2 of 4</div>
+    <h3>Rewrite</h3>
+    <p>Take the weakest bullet Copilot flagged. Make it specific, measurable, and honest.</p>
+    <div class="prompt-block">
+      <div class="prompt-label">
+        <span>Prompt</span>
+        <button class="copy-btn" onclick="copyPrompt(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy
+        </button>
+      </div>
+      <div class="prompt-text">Rewrite this resume bullet using the STAR format (Situation, Task, Action, Result).
+
+Rules:
+- Keep it under 2 lines
+- Use a specific number or outcome if possible
+- Don't exaggerate — I need to defend this in an interview
+
+Original bullet:
+[paste your weakest bullet here]</div>
+    </div>
+    <div class="tip">
+      <span class="tip-icon">&#9650;</span>
+      <span>If Copilot invents a number you don't have, replace it with what's real. Approximate is fine ("~50 users"), fabricated is not.</span>
+    </div>
+    <div class="step-nav">
+      <button class="btn btn-secondary" onclick="prevStep('build', 1)">&larr; Back</button>
+      <button class="btn btn-primary" onclick="nextStep('build', 3)">Next: Verify &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step" data-step="3">
+    <div class="step-label">Step 3 of 4</div>
+    <h3>Verify</h3>
+    <p>This is the step most people skip — and it's the most important one. Make Copilot check its own work.</p>
+    <div class="prompt-block">
+      <div class="prompt-label">
+        <span>Prompt</span>
+        <button class="copy-btn" onclick="copyPrompt(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy
+        </button>
+      </div>
+      <div class="prompt-text">Read the rewritten bullet below. Flag anything that:
+- Sounds inflated or hard to prove
+- Uses vague language ("various," "multiple," "significant")
+- Doesn't match what a [job title] would actually do
+
+Rewritten bullet:
+[paste Copilot's output]</div>
+    </div>
+    <div class="tip">
+      <span class="tip-icon">&#9650;</span>
+      <span>Ask yourself: could I explain this bullet to an interviewer in 30 seconds without hesitating? If not, it needs another pass.</span>
+    </div>
+    <div class="step-nav">
+      <button class="btn btn-secondary" onclick="prevStep('build', 2)">&larr; Back</button>
+      <button class="btn btn-primary" onclick="nextStep('build', 4)">Next: Expand &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="step" data-step="4">
+    <div class="step-label">Step 4 of 4</div>
+    <h3>Expand</h3>
+    <p>You've fixed one bullet. Now apply the same process to your cover letter opening or LinkedIn summary.</p>
+    <div class="prompt-block">
+      <div class="prompt-label">
+        <span>Prompt — Cover Letter Opening</span>
+        <button class="copy-btn" onclick="copyPrompt(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy
+        </button>
+      </div>
+      <div class="prompt-text">Write the opening paragraph of a cover letter for [job title] at [company].
+
+Don't start with "I am writing to express my interest."
+Start with something specific — why this role, why this company, why now.
+Keep it under 3 sentences. Professional but direct.</div>
+    </div>
+    <div class="prompt-block">
+      <div class="prompt-label">
+        <span>Prompt — LinkedIn Summary</span>
+        <button class="copy-btn" onclick="copyPrompt(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012-2v1"/></svg>
+          Copy
+        </button>
+      </div>
+      <div class="prompt-text">Write a LinkedIn About section for a grad student in [field] who is looking for [type of role].
+
+Tone: confident, specific, human — not corporate.
+Length: 3-4 short paragraphs.
+End with what I'm looking for next.</div>
+    </div>
+    <div class="step-nav">
+      <button class="btn btn-secondary" onclick="prevStep('build', 3)">&larr; Back</button>
+      <button class="btn btn-primary" onclick="closeTrack()">Done &check;</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TRACK: DESIGN ═══ -->
+<section class="section track-content" id="track-design" data-track="design">
+  <div class="track-header">
+    <button class="back-btn" onclick="closeTrack()">&larr;</button>
+    <h2>Design</h2>
+  </div>
+  <div class="progress-bar" id="progress-design">
+    <div class="progress-dot current"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="step active" data-step="1">
+    <div class="step-label">Step 1 of 4</div>
+    <h3>Audit</h3>
+    <p>Before you plan, understand where your time actually goes. Most people are wrong about this.</p>
+    <div class="prompt-block">
+      <div class="prompt-label">
+        <span>Prompt</span>
+        <button class="copy-btn" onclick="copyPrompt(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy
+        </button>
+      </div>
+      <div class="prompt-text">I'm a grad student in [program]. Here's what a typical week looks like for me:
+
+[Describe your week — classes, research, work, commute, everything]
+
+Analyze this honestly:
+1. Where am I spending time that isn't moving me forward?
+2. What's the one thing I keep postponing that would have the highest impact?
+3. If I could only protect 2 hours a day for deep work, when should those be?</div>
+    </div>
+    <div class="tip">
+      <span class="tip-icon">&#9650;</span>
+      <span>Be specific. "I study a lot" is useless input. "Tuesday 2-5pm I sit in the library but mostly answer emails" is useful.</span>
+    </div>
+    <div class="step-nav">
+      <div></div>
+      <button class="btn btn-primary" onclick="nextStep('design', 2)">Next: Clarify &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step" data-step="2">
+    <div class="step-label">Step 2 of 4</div>
+    <h3>Clarify</h3>
+    <p>You know what's taking your time. Now figure out what you actually want the next 3 months to look like.</p>
+    <div class="prompt-block">
+      <div class="prompt-label">
+        <span>Prompt</span>
+        <button class="copy-btn" onclick="copyPrompt(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy
+        </button>
+      </div>
+      <div class="prompt-text">Here's what I want the next 3 months to look like:
+- Professionally: [what you want to achieve or explore]
+- Academically: [deadlines, milestones, or skills]
+- Personally: [energy, health, relationships — whatever matters]
+
+Based on this, ask me 3 hard questions that would help me figure out what to prioritize. Don't give me answers yet — just the questions.</div>
+    </div>
+    <div class="tip">
+      <span class="tip-icon">&#9650;</span>
+      <span>Copilot's questions are often better than its answers. Use this step to think, not to generate a plan.</span>
+    </div>
+    <div class="step-nav">
+      <button class="btn btn-secondary" onclick="prevStep('design', 1)">&larr; Back</button>
+      <button class="btn btn-primary" onclick="nextStep('design', 3)">Next: Architect &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step" data-step="3">
+    <div class="step-label">Step 3 of 4</div>
+    <h3>Architect</h3>
+    <p>Turn your answers into a concrete weekly structure. Not a wish list — an actual schedule.</p>
+    <div class="prompt-block">
+      <div class="prompt-label">
+        <span>Prompt</span>
+        <button class="copy-btn" onclick="copyPrompt(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy
+        </button>
+      </div>
+      <div class="prompt-text">Based on my priorities and the time audit above, create a realistic weekly template.
+
+Constraints:
+- My fixed commitments are: [list classes, work hours, etc.]
+- I need at least [X] hours of unstructured time per week
+- I'm most productive in the [morning/afternoon/evening]
+
+Format it as a Monday-Sunday grid. Mark each block as one of:
+🟡 Deep work  🔵 Class/meetings  ⚪ Flexible  🟢 Recovery
+
+Don't overschedule. Leave gaps. A plan I'll actually follow beats a perfect one I'll abandon.</div>
+    </div>
+    <div class="tip">
+      <span class="tip-icon">&#9650;</span>
+      <span>If the schedule Copilot generates has zero gaps, it's wrong. Push back. Real weeks have interruptions.</span>
+    </div>
+    <div class="step-nav">
+      <button class="btn btn-secondary" onclick="prevStep('design', 2)">&larr; Back</button>
+      <button class="btn btn-primary" onclick="nextStep('design', 4)">Next: Decide &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="step" data-step="4">
+    <div class="step-label">Step 4 of 4</div>
+    <h3>Decide</h3>
+    <p>Pick one decision you've been avoiding. Use Copilot to think through it — not to decide for you.</p>
+    <div class="prompt-block">
+      <div class="prompt-label">
+        <span>Prompt</span>
+        <button class="copy-btn" onclick="copyPrompt(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy
+        </button>
+      </div>
+      <div class="prompt-text">I'm trying to decide: [describe the decision]
+
+Here's what's making it hard:
+[what's pulling you in different directions]
+
+Don't tell me what to do. Instead:
+1. Name the real tradeoff I'm making.
+2. What would I regret more — doing it or not doing it?
+3. What's the smallest version of this I could try before fully committing?</div>
+    </div>
+    <div class="tip">
+      <span class="tip-icon">&#9650;</span>
+      <span>The best use of AI for decisions isn't getting the answer. It's getting the right framing. You decide.</span>
+    </div>
+    <div class="step-nav">
+      <button class="btn btn-secondary" onclick="prevStep('design', 3)">&larr; Back</button>
+      <button class="btn btn-primary" onclick="closeTrack()">Done &check;</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer" id="footer">
+  <p>IJSWG × Microsoft Copilot · March 31, 2026</p>
+  <p style="margin-top:4px;">Designed by Bella Kang · UT Austin</p>
+</footer>
+
+<script>
+  // ── Track Navigation ──
+  function openTrack(track) {
+    document.getElementById('tracks').style.display = 'none';
+    document.getElementById('setup').style.display = 'none';
+    document.querySelector('.hero').style.display = 'none';
+    const el = document.getElementById(`track-${track}`);
+    el.classList.add('active');
+    el.style.display = 'block';
+    window.scrollTo({ top: 0 });
+    localStorage.setItem('currentTrack', track);
+    localStorage.setItem(`${track}-step`, '1');
+    updateProgress(track, 1);
+  }
+
+  function closeTrack() {
+    document.querySelectorAll('.track-content').forEach(el => {
+      el.classList.remove('active');
+      el.style.display = 'none';
+    });
+    document.getElementById('tracks').style.display = '';
+    document.getElementById('setup').style.display = '';
+    document.querySelector('.hero').style.display = '';
+    window.scrollTo({ top: document.getElementById('tracks').offsetTop - 40 });
+    localStorage.removeItem('currentTrack');
+  }
+
+  // ── Step Navigation ──
+  function nextStep(track, step) {
+    showStep(track, step);
+  }
+  function prevStep(track, step) {
+    showStep(track, step);
+  }
+  function showStep(track, step) {
+    const container = document.getElementById(`track-${track}`);
+    container.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    container.querySelector(`.step[data-step="${step}"]`).classList.add('active');
+    updateProgress(track, step);
+    localStorage.setItem(`${track}-step`, step);
+    window.scrollTo({ top: container.offsetTop - 20 });
+  }
+
+  function updateProgress(track, currentStep) {
+    const bar = document.getElementById(`progress-${track}`);
+    bar.querySelectorAll('.progress-dot').forEach((dot, i) => {
+      dot.className = 'progress-dot';
+      if (i + 1 < currentStep) dot.classList.add('done');
+      if (i + 1 === currentStep) dot.classList.add('current');
+    });
+  }
+
+  // ── Copy ──
+  function copyPrompt(btn) {
+    const text = btn.closest('.prompt-block').querySelector('.prompt-text').textContent.trim();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.classList.add('copied');
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Copied`;
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy`;
+      }, 2000);
+    });
+  }
+
+  // ── Restore state ──
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem('currentTrack');
+    if (saved) {
+      openTrack(saved);
+      const step = parseInt(localStorage.getItem(`${saved}-step`) || '1');
+      if (step > 1) showStep(saved, step);
+    }
+  });
+</script>
+
+</body>
+</html>
